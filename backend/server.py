@@ -21,6 +21,7 @@ from registry import COMPONENTS
 from llm import PROVIDERS, get_settings, complete, extract_json, LLMError, usage_total
 from workers import WORKERS, search_memories, slug, NATIVE_DIR
 from orchestra import orchestra
+from migrate import run_migrations
 
 APP_ROOT = Path(__file__).parent.parent
 app = FastAPI(title="OCTA HYBRID OS — OCTAVY PRISM API", version="1.0-experimental", docs_url="/api/docs", openapi_url="/api/openapi.json")
@@ -92,6 +93,8 @@ class SettingsIn(BaseModel):
     model: str = ""
     ollama_url: str = ""
     ollama_model: str = "llama3.1"
+    compat_url: str = ""
+    compat_model: str = ""
     token_budget: int = 2000000
 
 
@@ -583,7 +586,7 @@ async def settings_get(user=Depends(get_current_user)):
 async def settings_put(body: SettingsIn, user=Depends(require("settings.manage"))):
     if body.provider not in PROVIDERS:
         raise HTTPException(400, "Unknown provider")
-    if body.provider != "ollama" and body.model not in PROVIDERS[body.provider]["models"]:
+    if body.provider not in ("ollama", "openai-compatible") and body.model not in PROVIDERS[body.provider]["models"]:
         raise HTTPException(400, "Model not available for provider")
     await db.settings.update_one({"id": "system"}, {"$set": body.model_dump()}, upsert=True)
     await audit(user["email"], "settings.update", "allowed", f"{body.provider}/{body.model or body.ollama_model}", "OCTA_DESKTOP")
@@ -657,7 +660,8 @@ async def hw_add(body: HardwareIn, user=Depends(require("boot.script"))):
 @api.get("/system/status")
 async def sys_status(user=Depends(get_current_user)):
     s = await get_settings()
-    return {"version": app.version, "provider": s["provider"], "model": s["model"] if s["provider"] != "ollama" else s["ollama_model"],
+    model = {"ollama": s["ollama_model"], "openai-compatible": s.get("compat_model")}.get(s["provider"], s["model"])
+    return {"version": app.version, "provider": s["provider"], "model": model,
             "running": len(orchestra.running), "locks": len(orchestra.held), "ws_clients": len(hub.sockets),
             "tasks": await db.tasks.count_documents({}), "time": now_iso()}
 
@@ -726,6 +730,41 @@ async def export_source(user=Depends(require("settings.manage"))):
     return Response(buf.getvalue(), media_type="application/zip", headers={"Content-Disposition": 'attachment; filename="octa-hybrid-os-source.zip"'})
 
 
+@api.get("/health")
+async def health():
+    try:
+        await db.command("ping")
+        db_ok = True
+    except Exception:
+        db_ok = False
+    sched = bool(orchestra.loop_task and not orchestra.loop_task.done())
+    ver = await db.schema_version.find_one({"id": "schema"}, {"_id": 0})
+    body = {"status": "ok" if db_ok and sched else "degraded", "database": db_ok, "scheduler": sched,
+            "schema_version": ver["version"] if ver else None, "build": app.version, "time": now_iso()}
+    return Response(json.dumps(body), status_code=200 if body["status"] == "ok" else 503, media_type="application/json")
+
+
+RELEASE_DIR = APP_ROOT / "release"
+
+
+@api.get("/system/release/info")
+async def release_info(user=Depends(require("settings.manage"))):
+    f = RELEASE_DIR / "RELEASE_INFO.json"
+    if not f.exists():
+        raise HTTPException(404, "No release package has been built yet")
+    return json.loads(f.read_text())
+
+
+@api.get("/system/release/download")
+async def release_download(user=Depends(require("settings.manage"))):
+    info = json.loads((RELEASE_DIR / "RELEASE_INFO.json").read_text()) if (RELEASE_DIR / "RELEASE_INFO.json").exists() else None
+    if not info or not (RELEASE_DIR / info["archive"]).exists():
+        raise HTTPException(404, "No release package has been built yet")
+    await audit(user["email"], "system.release_download", "allowed", info["archive"], "DOC1")
+    return Response((RELEASE_DIR / info["archive"]).read_bytes(), media_type="application/zip",
+                    headers={"Content-Disposition": f'attachment; filename="{info["archive"]}"', "X-SHA256": info["sha256"]})
+
+
 @api.get("/")
 async def root():
     return {"system": "OCTA HYBRID OS", "build": app.version}
@@ -753,19 +792,7 @@ app.add_middleware(CORSMiddleware, allow_credentials=False, allow_origins=os.env
 
 @app.on_event("startup")
 async def startup():
-    await db.users.create_index("email", unique=True)
-    await db.users.create_index("id", unique=True)
-    await db.tasks.create_index("id", unique=True)
-    await db.tasks.create_index([("status", 1), ("created_at", 1)])
-    await db.vault.create_index("name", unique=True)
-    await db.files.create_index([("project", 1), ("path", 1)], unique=True)
-    await db.messages.create_index([("conversation_id", 1), ("ts", 1)])
-    await db.doc1_logs.create_index([("ts", -1)])
-    await db.audit.create_index([("ts", -1)])
-    await db.login_attempts.create_index("email")
-    email, pw = os.environ["ADMIN_EMAIL"].lower(), os.environ["ADMIN_PASSWORD"]
-    if not await db.users.find_one({"email": email}):
-        await db.users.insert_one({"id": new_id(), "email": email, "name": "ORCHA", "role": "orcha", "password_hash": hash_password(pw), "created_at": now_iso()})
+    await run_migrations(db)
     await orchestra.start()
 
 

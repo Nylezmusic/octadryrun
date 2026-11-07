@@ -1,6 +1,7 @@
 import axios from "axios";
 
-export const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+// Empty REACT_APP_BACKEND_URL = same-origin deployment (nginx proxies /api to the backend)
+export const API = `${process.env.REACT_APP_BACKEND_URL || ""}/api`;
 export const api = axios.create({ baseURL: API });
 
 api.interceptors.request.use((c) => {
@@ -29,7 +30,9 @@ export async function download(path, filename) {
   URL.revokeObjectURL(url);
 }
 
-export const wsUrl = () => `${API.replace(/^http/, "ws")}/ws?token=${localStorage.getItem("octa_token")}`;
+const absApi = () => (API.startsWith("http") ? API : `${window.location.origin}${API}`);
+export const wsUrl = () => `${absApi().replace(/^http/, "ws")}/ws?token=${localStorage.getItem("octa_token")}`;
+export const apiDocsUrl = () => `${absApi()}/docs`;
 
 export function timeAgo(iso) {
   if (!iso) return "—";

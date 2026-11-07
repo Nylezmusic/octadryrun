@@ -1,12 +1,12 @@
 FROM node:20 AS build
 WORKDIR /app
-ARG REACT_APP_BACKEND_URL
-ENV REACT_APP_BACKEND_URL=$REACT_APP_BACKEND_URL
 COPY package.json yarn.lock ./
-RUN yarn install --frozen-lockfile
+RUN yarn install --frozen-lockfile --network-timeout 600000
 COPY . .
-RUN yarn build
+# Same-origin build: the browser calls /api on the same host, nginx proxies it to the backend
+ENV REACT_APP_BACKEND_URL=""
+RUN rm -f .env && yarn build
 
-FROM nginx:alpine
+FROM nginx:1.27-alpine
 COPY --from=build /app/build /usr/share/nginx/html
-RUN printf 'server { listen 80; root /usr/share/nginx/html; location / { try_files $uri /index.html; } }' > /etc/nginx/conf.d/default.conf
+COPY nginx.conf /etc/nginx/conf.d/default.conf

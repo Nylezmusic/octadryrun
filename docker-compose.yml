@@ -1,17 +1,32 @@
 services:
   mongo:
     image: mongo:7
+    restart: unless-stopped
     volumes: [octa-db:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
   backend:
-    build: { context: ./backend, dockerfile: ../docker/backend.Dockerfile }
-    env_file: ./backend/.env
+    build: { context: ., dockerfile: docker/backend.Dockerfile }
+    restart: unless-stopped
+    env_file: .env
     environment:
       MONGO_URL: mongodb://mongo:27017
-    ports: ["8001:8001"]
-    depends_on: [mongo]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on:
+      mongo: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8001/api/health',timeout=4)"]
+      interval: 15s
+      timeout: 6s
+      retries: 10
   frontend:
-    build: { context: ./frontend, dockerfile: ../docker/frontend.Dockerfile, args: { REACT_APP_BACKEND_URL: "http://localhost:8001" } }
-    ports: ["3000:80"]
-    depends_on: [backend]
+    build: { context: ./frontend, dockerfile: ../docker/frontend.Dockerfile }
+    restart: unless-stopped
+    ports: ["${OCTA_PORT:-8080}:80"]
+    depends_on:
+      backend: { condition: service_healthy }
 volumes:
   octa-db:

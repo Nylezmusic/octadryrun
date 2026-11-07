@@ -5,9 +5,9 @@ import uuid
 import pytest
 import requests
 
-BASE_URL = os.environ.get("REACT_APP_BACKEND_URL").rstrip("/")
+BASE_URL = (os.environ.get("OCTA_TEST_URL") or os.environ.get("REACT_APP_BACKEND_URL") or "http://localhost:8001").rstrip("/")
 API = f"{BASE_URL}/api"
-ORCHA = {"email": "orcha@octa.os", "password": "PrismOrcha2026"}
+ORCHA = {"email": os.environ.get("OCTA_ADMIN_EMAIL") or os.environ.get("ADMIN_EMAIL", ""), "password": os.environ.get("OCTA_ADMIN_PASSWORD") or os.environ.get("ADMIN_PASSWORD", "")}
 
 
 def login(email, password):
@@ -71,9 +71,12 @@ class TestAuth:
         assert requests.get(f"{API}/auth/me").status_code == 401
 
     def test_bcrypt_hash_format(self):
+        from pathlib import Path
         from pymongo import MongoClient
         from dotenv import dotenv_values
-        env = dotenv_values("/app/backend/.env")
+        env = {**dotenv_values(Path(__file__).resolve().parent.parent / ".env"), **{k: os.environ[k] for k in ("MONGO_URL", "DB_NAME") if k in os.environ}}
+        if not env.get("MONGO_URL"):
+            pytest.skip("MONGO_URL not available to the test process")
         u = MongoClient(env["MONGO_URL"])[env["DB_NAME"]].users.find_one({"email": ORCHA["email"]})
         assert u["password_hash"].startswith("$2b$")
 
@@ -259,6 +262,8 @@ class TestMarin:
         r = s.post(f"{API}/marin/chat", json={"message": "create an image of a purple cat"}, timeout=120)
         assert r.status_code == 200
         d = r.json()
+        if d.get("error"):
+            pytest.skip(f"No AI provider reachable: {d['reply'][:120]}")
         assert d.get("reply")
         assert d["task"] is not None and d["task"]["type"] == "image_generate" and d["task"]["status"] == "denied"
         s.delete(f"{API}/marin/conversations/{d['conversation_id']}")
