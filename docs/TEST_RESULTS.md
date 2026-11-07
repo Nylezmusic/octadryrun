@@ -17,7 +17,7 @@ Run on the staged release copy, in a fresh Python venv, with **no Emergent packa
 | Backend starts, migrations run (schema v2), `/api/health` | PASS | `{"status":"ok","database":true,"scheduler":true,"schema_version":2}` |
 | Migrations idempotent (`python migrate.py` re-run) | PASS | schema version 2, no errors |
 | Sample data seeding idempotent | PASS | 6 inserted, then 0 on the second run |
-| Integration suite `backend/tests` (23 tests) | **22 PASS, 1 SKIP** | The skip is the MARIN LLM test, because no AI endpoint was configured in that run (see C) |
+| Integration suite `backend/tests` (31 tests: `test_octa_api.py` + `test_portability.py`) | **28 PASS, 3 SKIP** | Skips: the MARIN LLM test (no AI endpoint configured) and 2 release-download tests, which only apply on the host that built the release (they PASS there) |
 | `scripts/selftest.py` (14 checks) | **14/14 PASS** | health, login, bad login, self-check 6/6, registry 23, conflict pending list, no simultaneous conflict, dependency order, approval gate, rejection, planned component refused, SSRF denied, DOC1 recorded |
 | Task conflict protection | PASS | B was `pending_conflict` while A ran; B started only after A finished |
 | Approval & security policies | PASS | `file_delete` → `awaiting_approval`; observer/operator denials; SSRF block |
@@ -27,7 +27,7 @@ Run on the staged release copy, in a fresh Python venv, with **no Emergent packa
 | Secret scan of the release | PASS | no live secret values or key patterns |
 
 ## B. Hosted preview (Emergent) with real LLM (GPT-6 Luna)
-The MARIN → CODY real-LLM chain was verified earlier by the end-to-end UI test: 6 generated pytest tests passed. The full UI flow test passed (see the test reports).
+Portability iteration UI test, all PASS: the MARIN → CODY "strutil" chain COMPLETED with runtime tests PASSED (4 passed); conflict demo; approval flow; switching Settings to the OpenAI-compatible provider and back; release download SHA-256 match; health endpoint. The `/api/ws` JWT is now redacted in server logs (`token=[REDACTED]`). Earlier iteration: real-LLM chain verified with 6 generated pytest tests passed, and the full UI flow test passed.
 
 ## C. Not performed (environment limits)
 | Check | Status | Reason / how to run |

@@ -1,0 +1,38 @@
+{
+  "summary": "Iteration 2 (portability release). Everything requested passed. Backend pytest: 30/30 passed (the 22 regression tests from iteration 1 plus 8 new tests in test_portability.py; the MARIN LLM test was skipped to save LLM calls). selftest.py, run from the unzipped release against localhost:8001, passed 14/14. Release integrity checks all passed: the zip sha256 matches RELEASE_INFO.json and the .sha256 file; `sha256sum -c SHA256SUMS.txt` passes; git HEAD is 209be593e824e11b6650bf6e578ca3c227f72917 with tag v1.0.0-build1; there are no .env files and no node_modules; frontend/package.json has no @emergentbase entries; index.html has no emergent or posthog scripts; and none of the real JWT_SECRET, VAULT_MASTER_KEY, ADMIN_PASSWORD or EMERGENT_LLM_KEY values appear in the files or in the git history. UI checks passed: ORCHA login and desktop; the MARIN strutil chain (reply, then QUEUED system message, then a TASK REPORT saying COMPLETED with runtime tests PASSED, 4 passed); the ORCHESTRA demo (B was pending_conflict and C waiting_dependency while A ran, then all three completed); deleting the strutil project in Workspace (awaiting_approval), then approving it in Security Center (completed). Settings: the provider dropdown has 'OpenAI-compatible endpoint (local or remote)', and choosing it shows the compat-url and compat-model inputs. Saving http://127.0.0.1:9/v1 with model x returned PUT 200, and MARIN then showed the system message 'MARIN could not reach the AI provider: OpenAI-compatible endpoint error: All connection attempts failed' plus a toast, with no crash. Switching back to emergent-openai/gpt-6-luna returned PUT 200 and MARIN replied 'Hi, ORCHA!'. The release info line is correct, and the download button gave an 851498-byte zip whose sha256 matches. The release endpoints return 401 without a token and 403 for an observer. GET /api/health returns 200 with status ok, database true, scheduler true and schema_version 2.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/health and /api/system/status", "issue": "'build' is app.version='1.0-experimental', which doesn't match the release version '1.0.0-build1' in VERSION and RELEASE_INFO. Settings shows both strings. Consider taking app.version from VERSION."},
+      {"endpoint": "WebSocket /api/ws?token=<JWT>", "issue": "The full JWT is written to the uvicorn access log on every WS connect (seen in backend.err.log). Logs bundled for support would leak live tokens. Consider a short-lived WS ticket or redacting the query string from the logs."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Settings > System", "issues": ["The status card shows 'model gpt-6-luna' even while provider=openai-compatible is selected or saved. It should show compat_model or ollama_model for self-hosted providers (cosmetic).", "The compat-model input wraps onto its own row while the budget field spans two columns. Layout is fine, but the grid looks uneven."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_portability.py", "/app/backend/tests/test_octa_api.py", "/app/tests/release_check.sh", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Optional: align app.version ('1.0-experimental') with VERSION / RELEASE_INFO ('1.0.0-build1').",
+    "Optional: stop the JWT from appearing in the WS query-string access logs.",
+    "Optional: show the effective model for the openai-compatible/ollama providers in the Settings status card."
+  ],
+  "critical_code_review_comments": [
+    "backend/requirements.txt in the archive still pins emergentintegrations==0.2.2, which needs a private index. Docker correctly uses requirements-portable.txt, but a bare-metal user who runs `pip install -r requirements.txt` will fail. Make sure README and INSTALL_UBUNTU point to requirements-portable.txt, or add a comment at the top of requirements.txt.",
+    "install.sh generates the password with `openssl ... | tr | head -c 20 || python3 ...` under `set -o pipefail`. If tr ever gets SIGPIPE, the fallback also runs and the two outputs are concatenated, so the printed password could differ from the intended one. It is consistent because PW is what gets written, but this is fragile; prefer a single python3 secrets call.",
+    "PUT /api/settings accepts any compat_url or ollama_url with no scheme/host validation, so the backend will POST to arbitrary internal URLs. This is owner-only and intended for local AI, but it is a server-side request vector that the NYLEZ SSRF gatekeeper doesn't cover. Document it, or validate the http(s) scheme.",
+    "migrate.run_migrations re-runs m1 (indexes) on every start, which is safe. seed_owner raises KeyError when ADMIN_EMAIL/ADMIN_PASSWORD are missing, which fails fast as intended.",
+    "Running LLM-generated pytest in-process (from iteration 1) remains the biggest risk for self-hosted deployments."
+  ],
+  "updated_files": ["/app/backend/tests/test_portability.py", "/app/tests/release_check.sh"],
+  "success_rate": {"backend": "100% (30/30 pytest, selftest 14/14, release integrity all checks)", "frontend": "100% (all requested flows)"},
+  "test_credentials": "ORCHA orcha@octa.os / PrismOrcha2026 (from /app/memory/test_credentials.md). A temporary TEST_ observer was created and deleted by the pytest fixture.",
+  "seed_data_creation": "No seed scripts were run. Created: a MARIN conversation and the strutil project (project deleted through the approval flow), 3 conflict-demo diagnostic tasks, selftest tasks, and 2 MARIN test conversations ('hello', 'Say hi'). Settings were restored to provider=emergent-openai, model=gpt-6-luna, with compat_url and compat_model cleared to ''. /app/release was not modified and make_release.py was not run.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run: cd /app/backend && REACT_APP_BACKEND_URL=<frontend/.env> ADMIN_EMAIL=orcha@octa.os ADMIN_PASSWORD=PrismOrcha2026 pytest tests/ -k 'not Marin'. Release integrity: bash /app/tests/release_check.sh (unzips to a mktemp dir; the EMERGENT_LLM_KEY check there reads only /app/backend/.env, where the key is absent because it comes from the process env, so the key was checked separately against the process env and returned 0 hits). Used 3 LLM interactions: the strutil chain, the failed compat call (no LLM spend), and 'Say hi'.",
+  "rca of the issue": "No functional bugs found in this iteration."
+}

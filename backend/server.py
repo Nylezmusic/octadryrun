@@ -1,5 +1,6 @@
 import io
 import re
+import logging
 import os
 import json
 import shutil
@@ -24,7 +25,21 @@ from orchestra import orchestra
 from migrate import run_migrations
 
 APP_ROOT = Path(__file__).parent.parent
-app = FastAPI(title="OCTA HYBRID OS — OCTAVY PRISM API", version="1.0-experimental", docs_url="/api/docs", openapi_url="/api/openapi.json")
+VERSION = (APP_ROOT / "VERSION").read_text().strip() if (APP_ROOT / "VERSION").exists() else "unknown"
+
+
+class _RedactToken(logging.Filter):
+    """Keep JWTs passed as ?token= (WebSocket) out of server logs."""
+    def filter(self, record):
+        if record.args:
+            record.args = tuple(re.sub(r"token=[^&\s\"]+", "token=[REDACTED]", a) if isinstance(a, str) else a for a in record.args)
+        return True
+
+
+for _name in ("uvicorn.access", "uvicorn.error"):
+    logging.getLogger(_name).addFilter(_RedactToken())
+
+app = FastAPI(title="OCTA HYBRID OS — OCTAVY PRISM API", version=VERSION, docs_url="/api/docs", openapi_url="/api/openapi.json")
 api = APIRouter(prefix="/api")
 
 

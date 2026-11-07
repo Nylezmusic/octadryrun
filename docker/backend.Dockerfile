@@ -8,6 +8,7 @@ RUN pip install --no-cache-dir -r backend/requirements-portable.txt \
 COPY backend backend
 COPY native native
 COPY scripts scripts
+COPY VERSION VERSION
 RUN rm -f backend/.env && useradd -r -u 1001 octa && chown -R octa /opt/octa
 USER octa
 WORKDIR /opt/octa/backend

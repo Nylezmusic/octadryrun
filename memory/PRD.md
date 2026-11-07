@@ -22,3 +22,8 @@ FastAPI backend split into core, registry, llm (provider adapters, including Oll
 - P1: real isolated sandbox for code execution (container or namespace); WebSocket events scoped by role
 - P1: VISUAL BOT image generation; MCP BRIDGE; CREATE5 PROXIES
 - P2: vector memory; PostgreSQL/SQLite adapter; native image built and booted in CI
+
+## 2026-11-07 — Source preservation & portability (v1.0.0-build1)
+- Release ZIP /app/release/OCTA_HYBRID_OS_BUILD_1.0_FULL.zip (git repo inside, branch main, tag v1.0.0-build1), SHA-256 file + per-file SHA256SUMS; download via Settings (owner only)
+- Added: OpenAI-compatible adapter, lazy optional Emergent adapter, migrate.py (schema v2), /api/health, JWT log redaction, Docker Compose w/ healthchecks + nginx proxy, install.sh / install.ps1, selftest.py, seed_sample.py, reset_owner_password.py, mock_openai_compat.py, make_release.py, docs (ARCHITECTURE, HANDOFF, INSTALL_UBUNTU/WINDOWS, GITHUB, openapi.json)
+- Not performed: Docker build, Windows, real Ollama, bare-metal Ubuntu, GitHub push (awaiting user authorization)
