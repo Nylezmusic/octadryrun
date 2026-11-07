@@ -1,0 +1,9 @@
+{
+  "name": "OCTA HYBRID OS — OCTAVY PRISM",
+  "short_name": "OCTA PRISM",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07030f",
+  "theme_color": "#8b5cf6",
+  "icons": [{ "src": "/octa-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

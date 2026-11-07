@@ -1,0 +1,53 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        --background: 265 65% 5%;
+        --foreground: 270 20% 98%;
+        --card: 265 50% 10%;
+        --card-foreground: 270 20% 98%;
+        --popover: 265 55% 8%;
+        --popover-foreground: 270 20% 98%;
+        --primary: 268 89% 66%;
+        --primary-foreground: 0 0% 100%;
+        --secondary: 265 35% 20%;
+        --secondary-foreground: 270 20% 98%;
+        --muted: 265 30% 15%;
+        --muted-foreground: 265 15% 70%;
+        --accent: 272 90% 65%;
+        --accent-foreground: 0 0% 100%;
+        --destructive: 345 82% 58%;
+        --destructive-foreground: 0 0% 98%;
+        --border: 266 40% 22%;
+        --input: 266 40% 18%;
+        --ring: 268 89% 66%;
+        --radius: 0.75rem;
+    }
+}
+
+@layer base {
+    * { @apply border-border; }
+    body {
+        @apply bg-background text-foreground;
+        margin: 0;
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        overflow: hidden;
+    }
+    ::selection { background: rgba(168, 85, 247, 0.35); color: #f3e8ff; }
+}
+
+@layer base {
+    [data-debug-wrapper="true"] { display: contents !important; }
+    [data-debug-wrapper="true"] > * {
+        margin-left: inherit; margin-right: inherit; margin-top: inherit; margin-bottom: inherit;
+        padding-left: inherit; padding-right: inherit; padding-top: inherit; padding-bottom: inherit;
+        column-gap: inherit; row-gap: inherit; gap: inherit;
+        border-left-width: inherit; border-right-width: inherit; border-top-width: inherit; border-bottom-width: inherit;
+        border-left-style: inherit; border-right-style: inherit; border-top-style: inherit; border-bottom-style: inherit;
+        border-left-color: inherit; border-right-color: inherit; border-top-color: inherit; border-bottom-color: inherit;
+    }
+}

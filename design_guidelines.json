@@ -1,0 +1,208 @@
+{
+  "project_name": "OCTA HYBRID OS / OCTAVY PRISM",
+  "archetype": "ELECTRIC & NEON / LUXURY HYBRID (Deep Void Purple & Crystal Glass OS)",
+  "emotional_tone": "Cybernetic command center, high-precision AI operating environment, tactile glassmorphism, ultra-fluid window manager",
+  "theme": {
+    "default_mode": "dark",
+    "primary_color": "#8B5CF6",
+    "secondary_color": "#A855F7",
+    "background_dark": "#0B0518",
+    "surface_dark": "#130927",
+    "glass_panel_bg": "rgba(23, 11, 44, 0.65)",
+    "glass_panel_border": "rgba(168, 85, 247, 0.25)",
+    "accent_cyan": "#06B6D4",
+    "accent_violet": "#C084FC",
+    "accent_emerald": "#10B981",
+    "accent_amber": "#F59E0B",
+    "accent_rose": "#F43F5E"
+  },
+  "typography": {
+    "font_family_display": "'Outfit', 'Cabinet Grotesk', system-ui, sans-serif",
+    "font_family_body": "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
+    "font_family_mono": "'JetBrains Mono', 'Fira Code', monospace",
+    "font_weights": {
+      "light": 300,
+      "regular": 400,
+      "medium": 500,
+      "semibold": 600,
+      "bold": 700,
+      "heavy": 800
+    },
+    "scale": {
+      "h1_desktop": "text-4xl sm:text-5xl font-extrabold tracking-tight",
+      "h2_section": "text-2xl sm:text-3xl font-bold tracking-tight",
+      "h3_widget": "text-lg sm:text-xl font-semibold tracking-normal",
+      "body": "text-sm sm:text-base font-normal leading-relaxed",
+      "caption": "text-xs font-mono uppercase tracking-wider opacity-80"
+    }
+  },
+  "colors": {
+    "hsl_variables": {
+      "--background": "265 65% 5%",
+      "--foreground": "270 20% 98%",
+      "--card": "265 50% 10%",
+      "--card-foreground": "270 20% 98%",
+      "--popover": "265 55% 8%",
+      "--popover-foreground": "270 20% 98%",
+      "--primary": "268 89% 66%",
+      "--primary-foreground": "0 0% 100%",
+      "--secondary": "265 35% 20%",
+      "--secondary-foreground": "270 20% 98%",
+      "--muted": "265 30% 15%",
+      "--muted-foreground": "265 15% 70%",
+      "--accent": "272 90% 65%",
+      "--accent-foreground": "0 0% 100%",
+      "--destructive": "345 82% 58%",
+      "--destructive-foreground": "0 0% 98%",
+      "--border": "266 40% 22%",
+      "--input": "266 40% 18%",
+      "--ring": "268 89% 66%",
+      "--radius": "0.75rem"
+    },
+    "status": {
+      "operational": {
+        "bg": "bg-emerald-950/60",
+        "text": "text-emerald-400",
+        "border": "border-emerald-500/30",
+        "glow": "shadow-[0_0_12px_rgba(16,185,129,0.35)]",
+        "badge": "bg-emerald-500/10 text-emerald-300 border-emerald-500/30"
+      },
+      "partial": {
+        "bg": "bg-amber-950/60",
+        "text": "text-amber-400",
+        "border": "border-amber-500/30",
+        "glow": "shadow-[0_0_12px_rgba(245,158,11,0.35)]",
+        "badge": "bg-amber-500/10 text-amber-300 border-amber-500/30"
+      },
+      "planned": {
+        "bg": "bg-purple-950/60",
+        "text": "text-purple-400",
+        "border": "border-purple-500/30",
+        "glow": "shadow-[0_0_12px_rgba(168,85,247,0.25)]",
+        "badge": "bg-purple-500/10 text-purple-300 border-purple-500/30"
+      },
+      "error": {
+        "bg": "bg-rose-950/60",
+        "text": "text-rose-400",
+        "border": "border-rose-500/30",
+        "glow": "shadow-[0_0_12px_rgba(244,63,94,0.35)]",
+        "badge": "bg-rose-500/10 text-rose-300 border-rose-500/30"
+      }
+    }
+  },
+  "glass_and_surfaces": {
+    "desktop_wallpaper": "relative bg-[#090414] overflow-hidden min-h-screen text-slate-100 font-sans selection:bg-purple-500/30 selection:text-purple-200",
+    "glass_panel": "backdrop-blur-xl bg-purple-950/40 border border-purple-500/20 shadow-[0_8px_32px_0_rgba(19,9,39,0.37)] rounded-xl",
+    "window_chrome": "bg-[#120826]/90 backdrop-blur-md border-b border-purple-500/20 px-3 py-2 flex items-center justify-between select-none rounded-t-xl",
+    "taskbar": "fixed bottom-0 left-0 right-0 h-14 bg-[#0d051c]/80 backdrop-blur-2xl border-t border-purple-500/25 px-4 flex items-center justify-between z-50 shadow-[0_-4px_20px_rgba(0,0,0,0.5)]",
+    "start_menu": "absolute bottom-16 left-4 w-80 sm:w-96 bg-[#120727]/95 backdrop-blur-2xl border border-purple-500/30 rounded-2xl p-4 shadow-[0_10px_40px_rgba(0,0,0,0.6)] z-50 animate-in fade-in slide-in-from-bottom-3 duration-200"
+  },
+  "component_architecture": {
+    "desktop_shell": "src/components/desktop/DesktopShell.js",
+    "window_manager": "src/components/desktop/WindowManager.js",
+    "taskbar": "src/components/desktop/Taskbar.js",
+    "start_menu": "src/components/desktop/StartMenu.js",
+    "login_screen": "src/components/desktop/LoginScreen.js",
+    "apps": {
+      "marin_chat": "src/components/apps/MarinChat.js",
+      "orchestra_monitor": "src/components/apps/OrchestraMonitor.js",
+      "agent_registry": "src/components/apps/AgentRegistry.js",
+      "file_workspace": "src/components/apps/FileWorkspace.js",
+      "security_center": "src/components/apps/SecurityCenter.js",
+      "vault": "src/components/apps/Vault.js",
+      "doc1_logs": "src/components/apps/Doc1Logs.js",
+      "memory": "src/components/apps/MemoryApp.js",
+      "piggybank": "src/components/apps/PiggyBank.js",
+      "bootcoder": "src/components/apps/Bootcoder.js",
+      "devices": "src/components/apps/DeviceManager.js",
+      "settings": "src/components/apps/SettingsApp.js"
+    }
+  },
+  "agent_registry_23": [
+    "MARIN", "DOC1", "CODY", "VISUAL BOT", "WAVES", "MEMORY", "AUTHORITY", 
+    "GATEKEEPER", "ENGINE", "PIGGYBANK", "ORCHESTRA", "VAULT", "CODY BOOTCODER", 
+    "CREATE5 FACTORY", "CREATE5 DEPLOYER", "CREATE5 PROXIES", "GATEWAY", 
+    "DEVICE MANAGER", "OCTAVY SECURITY", "UNIVERSAL EXECUTOR", "NYLEZ BROWSER", 
+    "MCP BRIDGE", "OCTA DESKTOP"
+  ],
+  "motion_and_effects": {
+    "window_drag_transition": "transition-shadow duration-150 ease-out",
+    "window_open_animation": "animate-in fade-in zoom-in-95 duration-200",
+    "button_hover": "hover:bg-purple-600/20 active:scale-[0.98] transition-all duration-150",
+    "glow_pulse": "animate-pulse shadow-[0_0_15px_rgba(168,85,247,0.4)]",
+    "particles_canvas": "Interactive subtle canvas background with floating violet dots & optical grid vectors"
+  },
+  "image_urls": [
+    {
+      "category": "desktop_wallpaper",
+      "description": "Deep purple glowing futuristic geometric line texture background",
+      "url": "https://images.unsplash.com/photo-1665652475985-37e285aeff53?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzZ8MHwxfHNlYXJjaHwyfHxkZWVwJTIwcHVycGxlJTIwZGFyayUyMGZ1dHVyaXN0aWMlMjBnZW9tZXRyaWMlMjB0ZWNobm9sb2d5JTIwdGV4dHVyZXxlbnwwfHx8fDE3OTQwNDc2MzR8MA&ixlib=rb-4.1.0&q=85"
+    },
+    {
+      "category": "cyber_crystal_grid",
+      "description": "Dark purple digital geometric symmetry backdrop",
+      "url": "https://images.unsplash.com/photo-1689443111130-6e9c7dfd8f9e?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzZ8MHwxfHNlYXJjaHwxfHxkZWVwJTIwcHVycGxlJTIwZGFyayUyMGZ1dHVyaXN0aWMlMjBnZW9tZXRyaWMlMjB0ZWNobm9sb2d5JTIwdGV4dHVyZXxlbnwwfHx8fDE3OTQwNDc2MzR8MA&ixlib=rb-4.1.0&q=85"
+    },
+    {
+      "category": "matrix_cubes",
+      "description": "Purple high-tech block grid structure",
+      "url": "https://images.unsplash.com/photo-1612161689049-5d7b9ae3dce6?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzZ8MHwxfHNlYXJjaHwzfHxkZWVwJTIwcHVycGxlJTIwZGFyayUyMGZ1dHVyaXN0aWMlMjBnZW9tZXRyaWMlMjB0ZWNobm9sb2d5JTIwdGV4dHVyZXxlbnwwfHx8fDE3OTQwNDc2MzR8MA&ixlib=rb-4.1.0&q=85"
+    }
+  ],
+  "testing_and_accessibility": {
+    "data_testid_requirement": "EVERY interactive element (buttons, window headers, inputs, tabs, start menu items, taskbar app icons, modal controls) MUST have explicit kebab-case data-testid attributes.",
+    "examples": [
+      "data-testid=\"desktop-wallpaper\"",
+      "data-testid=\"start-menu-button\"",
+      "data-testid=\"taskbar-app-marin-chat\"",
+      "data-testid=\"window-header-orchestra-monitor\"",
+      "data-testid=\"window-minimize-button\"",
+      "data-testid=\"window-maximize-button\"",
+      "data-testid=\"window-close-button\"",
+      "data-testid=\"marin-chat-input\"",
+      "data-testid=\"marin-voice-toggle\"",
+      "data-testid=\"orchestra-approve-task-button\"",
+      "data-testid=\"agent-registry-status-filter\"",
+      "data-testid=\"doc1-export-json-button\"",
+      "data-testid=\"vault-add-secret-button\"",
+      "data-testid=\"login-screen-submit-button\""
+    ]
+  },
+  "instructions_to_main_agent": [
+    "Build a rich, fully functional OCTA HYBRID OS / OCTAVY PRISM desktop web application in React (JavaScript .js files).",
+    "Implement a Boot/Login screen that transitions into the Desktop environment upon unlocking.",
+    "Provide window management: draggable windows, resizable boundaries, minimize to taskbar, maximize, close, active z-index focus switching.",
+    "Provide a sleek Start Menu with search, application launcher grid, system quick status, and session lock controls.",
+    "Provide Taskbar at bottom with active window indicator pills, system clock with date/time, audio/network status, quick controls, and start button.",
+    "Implement all 12 key applications as movable window apps with real interactive state and realistic data:",
+    "1. MARIN Chat: AI Assistant conversation with text input, simulated voice waveform animation, voice toggle, system prompt modes, and multi-turn message history.",
+    "2. Orchestra Task Monitor: Process queue, lock status, pending approvals (Approve/Reject buttons), resource load gauges, and conflict list.",
+    "3. Agent Registry: Filterable display of all 23 OCTA components with operational status indicators (Operational, Partial, Planned), detailed specs, latency meters, and log triggers.",
+    "4. File Workspace: Folder structure tree, code editor view with syntax highlighting mockup, file creator, and generated code preview.",
+    "5. Security Center: Real-time audit log list, threat metrics, authorization approvals, and policy toggles.",
+    "6. Vault: Encrypted secrets manager with masked values, reveal toggle, key generator, and secret copy functionality.",
+    "7. DOC1 Logs: Log stream viewer with search filtering, severity tags (INFO, WARN, ERR), export buttons (TXT, JSON, ZIP simulation), and handoff packages.",
+    "8. Memory: Vector memory bank status, long-term memory key-value browser, search indexer, and retention rules.",
+    "9. PiggyBank: Token usage analytics, API cost visual counters, breakdown charts by agent component, and quota alerts.",
+    "10. Bootcoder: Native OS roadmap viewer, interactive build script generator, terminal console runner output, and kernel status.",
+    "11. Device Manager: Connected local/remote device node list, ping statuses, CPU/RAM telemetry, and terminal SSH interface simulation.",
+    "12. Settings: OS preferences, wallpaper switcher, theme customization, voice output speed, and system diagnostic tool.",
+    "Ensure mobile and desktop responsive views (on mobile, offer a touch-friendly taskbar/dock or full-screen window app switcher mode).",
+    "Integrate sonner toasts for system notifications when actions complete (e.g. secret copied, task approved, file saved, logs exported)."
+  ],
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": [
+    "You tend to converge toward generic outputs. In frontend design, this creates what users call the AI slop aesthetic. Avoid this: make creative, distinctive frontends that surprise and delight.",
+    "Dark colors look good when used independently without gradients. DO NOT use dark colors as standard flat gradients everywhere.",
+    "Don't make generic centered layouts, simplistic gradients, and uniform styling.",
+    "Create depth through layered design elements with z-index hierarchy and glassmorphism.",
+    "Use glass-morphism effects with backdrop filters (backdrop-blur-xl).",
+    "You MUST NOT apply universal transition. Eg: transition: all. Exclude transforms from universal transitions.",
+    "You MUST NOT center align the app container, ie do not add .App { text-align: center; } in the css file.",
+    "Always use modern button styles like pill-shaped, or sharp glass button with interaction animations & color relevant to the app style.",
+    "NEVER use raw emoji characters like 🤖🧠💭💡🔮🎯 for system icons. Use Lucide icons (lucide-react) for crisp professional UI.",
+    "Every interaction needs micro-animations - hover states, active transitions, status pulse indicators. Static = dead.",
+    "Use generous spacing inside containers (p-4 to p-6) to prevent border collisions.",
+    "Subtle canvas particle textures, noise overlays, selection states, and window focus shadows: separates good from extraordinary.",
+    "All interactive elements MUST include explicit kebab-case data-testid attributes."
+  ]
+}

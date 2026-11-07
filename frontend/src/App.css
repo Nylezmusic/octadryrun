@@ -1,0 +1,63 @@
+.font-display { font-family: 'Outfit', system-ui, sans-serif; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+
+.wallpaper {
+  background:
+    radial-gradient(900px 600px at 78% 12%, rgba(139, 92, 246, 0.22), transparent 60%),
+    radial-gradient(700px 500px at 10% 90%, rgba(192, 38, 211, 0.12), transparent 60%),
+    #07030f;
+}
+.grid-overlay {
+  background-image: linear-gradient(rgba(168, 85, 247, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(168, 85, 247, 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+}
+.glass {
+  background: rgba(20, 9, 40, 0.62);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid rgba(168, 85, 247, 0.22);
+}
+.win { box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(168, 85, 247, 0.08) inset; animation: winIn 0.18s ease-out; }
+.win.focused { border-color: rgba(192, 132, 252, 0.45); box-shadow: 0 30px 80px -12px rgba(0, 0, 0, 0.8), 0 0 40px -10px rgba(139, 92, 246, 0.45); }
+@keyframes winIn { from { opacity: 0; transform: scale(0.97) translateY(6px); } to { opacity: 1; transform: none; } }
+.win-head { background: linear-gradient(180deg, rgba(40, 18, 74, 0.7), rgba(22, 10, 44, 0.4)); border-bottom: 1px solid rgba(168, 85, 247, 0.18); cursor: grab; touch-action: none; }
+.win-head:active { cursor: grabbing; }
+
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+  border: 1px solid rgba(168, 85, 247, 0.28); background: rgba(139, 92, 246, 0.08); color: #e9ddff;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.1s; white-space: nowrap; }
+.btn:hover { background: rgba(139, 92, 246, 0.2); border-color: rgba(192, 132, 252, 0.5); }
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.45; pointer-events: none; }
+.btn-primary { background: linear-gradient(135deg, #8b5cf6, #a855f7); border-color: transparent; color: white; box-shadow: 0 6px 20px -6px rgba(139, 92, 246, 0.7); }
+.btn-primary:hover { background: linear-gradient(135deg, #9d74f8, #b46ef8); }
+.btn-danger { background: rgba(244, 63, 94, 0.1); border-color: rgba(244, 63, 94, 0.35); color: #fda4af; }
+.btn-danger:hover { background: rgba(244, 63, 94, 0.22); border-color: rgba(244, 63, 94, 0.6); }
+.btn-ok { background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.35); color: #6ee7b7; }
+.btn-ok:hover { background: rgba(16, 185, 129, 0.22); }
+
+.field { width: 100%; background: rgba(10, 4, 22, 0.7); border: 1px solid rgba(168, 85, 247, 0.22); border-radius: 8px; padding: 8px 10px;
+  font-size: 13px; color: #f3e8ff; outline: none; transition: border-color 0.15s, box-shadow 0.15s; }
+.field:focus { border-color: rgba(192, 132, 252, 0.7); box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18); }
+.field::placeholder { color: rgba(196, 181, 253, 0.35); }
+select.field option { background: #140828; }
+
+.card { background: rgba(255, 255, 255, 0.025); border: 1px solid rgba(168, 85, 247, 0.14); border-radius: 12px; transition: border-color 0.15s, background-color 0.15s; }
+.card:hover { border-color: rgba(168, 85, 247, 0.32); }
+.label { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(196, 181, 253, 0.6); }
+.tab { padding: 6px 12px; font-size: 12.5px; font-weight: 600; color: rgba(221, 214, 254, 0.6); border-bottom: 2px solid transparent; transition: color 0.15s, border-color 0.15s; }
+.tab:hover { color: #ede9fe; }
+.tab-active { color: #f5f3ff; border-color: #a855f7; }
+
+.scroll-thin::-webkit-scrollbar { width: 8px; height: 8px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.3); border-radius: 8px; }
+.scroll-thin::-webkit-scrollbar-track { background: transparent; }
+
+.desk-icon { transition: background-color 0.15s, transform 0.15s; }
+.desk-icon:hover { background: rgba(139, 92, 246, 0.14); transform: translateY(-2px); }
+.pulse-dot { animation: pulseDot 1.6s ease-in-out infinite; }
+@keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+.boot-line { animation: bootIn 0.4s ease-out both; }
+@keyframes bootIn { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+.prism-logo { background: conic-gradient(from 200deg, #7c3aed, #c084fc, #06b6d4, #a855f7, #7c3aed); clip-path: polygon(50% 0, 100% 38%, 82% 100%, 18% 100%, 0 38%); }
