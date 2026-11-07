@@ -3,6 +3,7 @@ import { Send, Mic, MicOff, Volume2, VolumeX, Plus, Trash2, Loader2, Network, Me
 import { toast } from "sonner";
 import { api, errMsg, timeAgo } from "../../lib/api";
 import { useApi } from "../../lib/live";
+import { useAuth } from "../../context/Auth";
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const SUGGEST = [
@@ -32,6 +33,7 @@ const Bubble = ({ m, openApp }) => {
 };
 
 export default function Marin({ openApp }) {
+  const { user } = useAuth();
   const [cid, setCid] = useState(localStorage.getItem("octa_cid") || null);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -83,13 +85,13 @@ export default function Marin({ openApp }) {
   const remove = async (id) => { await api.delete(`/marin/conversations/${id}`); if (id === cid) setCid(null); convs.reload(); };
 
   return (
-    <div className="flex h-full">
+    <div className="relative flex h-full">
       {side && (
-        <div className="flex w-56 shrink-0 flex-col border-r border-violet-500/15 bg-black/20" data-testid="marin-conversations">
+        <div className="absolute inset-y-0 left-0 z-10 flex w-56 shrink-0 flex-col border-r border-violet-500/15 bg-[#0d0619] md:static md:bg-black/20" data-testid="marin-conversations">
           <div className="p-2"><button className="btn w-full justify-center" onClick={() => setCid(null)} data-testid="marin-new-chat"><Plus size={13} /> New session</button></div>
           <div className="flex-1 overflow-y-auto px-2 pb-2 scroll-thin">
             {(convs.data || []).map((c) => (
-              <div key={c.id} onClick={() => setCid(c.id)} className={`group mb-1 cursor-pointer rounded-lg px-2.5 py-2 text-xs ${c.id === cid ? "bg-violet-500/20 text-white" : "text-violet-200/70 hover:bg-violet-500/10"}`} data-testid={`marin-conversation-${c.id}`}>
+              <div key={c.id} onClick={() => { setCid(c.id); if (window.innerWidth < 768) setSide(false); }} className={`group mb-1 cursor-pointer rounded-lg px-2.5 py-2 text-xs ${c.id === cid ? "bg-violet-500/20 text-white" : "text-violet-200/70 hover:bg-violet-500/10"}`} data-testid={`marin-conversation-${c.id}`}>
                 <div className="flex items-center gap-1"><span className="flex-1 truncate">{c.title}</span>
                   <button className="opacity-0 group-hover:opacity-100" onClick={(e) => { e.stopPropagation(); remove(c.id); }} data-testid={`marin-delete-conversation-${c.id}`}><Trash2 size={12} /></button></div>
                 <div className="mono text-[9.5px] text-violet-400/50">{timeAgo(c.updated_at)}</div>
@@ -109,7 +111,7 @@ export default function Marin({ openApp }) {
         <div className="flex-1 overflow-y-auto px-4 py-2 scroll-thin" data-testid="marin-messages">
           {!cid && (
             <div className="py-6">
-              <div className="font-display text-2xl font-bold text-white">Hello ORCHA.</div>
+              <div className="font-display text-2xl font-bold text-white">Hello {user?.role === "orcha" ? "ORCHA" : user?.name}.</div>
               <p className="mt-1 text-sm text-violet-200/60">Tell me what to build, remember, read or document. I turn it into a task for ORCHESTRA — results come back here.</p>
               <div className="mt-5 grid gap-2">
                 {SUGGEST.map((s, i) => <button key={s} className="card px-3 py-2 text-left text-xs text-violet-100/80" onClick={() => send(s)} data-testid={`marin-suggestion-${i}`}>{s}</button>)}

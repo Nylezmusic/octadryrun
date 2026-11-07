@@ -19,7 +19,8 @@
   border: 1px solid rgba(168, 85, 247, 0.22);
 }
 .win { box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(168, 85, 247, 0.08) inset; animation: winIn 0.18s ease-out; }
-.win.focused { border-color: rgba(192, 132, 252, 0.45); box-shadow: 0 30px 80px -12px rgba(0, 0, 0, 0.8), 0 0 40px -10px rgba(139, 92, 246, 0.45); }
+.win { background: rgba(16, 7, 32, 0.9); }
+.win.focused { background: rgba(16, 7, 32, 0.95); border-color: rgba(192, 132, 252, 0.45); box-shadow: 0 30px 80px -12px rgba(0, 0, 0, 0.8), 0 0 40px -10px rgba(139, 92, 246, 0.45); }
 @keyframes winIn { from { opacity: 0; transform: scale(0.97) translateY(6px); } to { opacity: 1; transform: none; } }
 .win-head { background: linear-gradient(180deg, rgba(40, 18, 74, 0.7), rgba(22, 10, 44, 0.4)); border-bottom: 1px solid rgba(168, 85, 247, 0.18); cursor: grab; touch-action: none; }
 .win-head:active { cursor: grabbing; }

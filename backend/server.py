@@ -1,4 +1,5 @@
 import io
+import re
 import os
 import json
 import shutil
@@ -366,13 +367,13 @@ async def doc1_logs(q: str = "", kind: str = "", limit: int = Query(200, le=1000
     if kind:
         query["kind"] = {"$in": kind.split(",")}
     if q:
-        query["$or"] = [{"message": {"$regex": q, "$options": "i"}}, {"actor": {"$regex": q, "$options": "i"}}]
+        query["$or"] = [{"message": {"$regex": re.escape(q), "$options": "i"}}, {"actor": {"$regex": re.escape(q), "$options": "i"}}]
     return await db.doc1_logs.find(query, {"_id": 0}).sort("ts", -1).to_list(limit)
 
 
 @api.get("/doc1/documents")
 async def documents(q: str = "", user=Depends(require("doc1.read"))):
-    query = {"$or": [{"title": {"$regex": q, "$options": "i"}}, {"content": {"$regex": q, "$options": "i"}}]} if q else {}
+    query = {"$or": [{"title": {"$regex": re.escape(q), "$options": "i"}}, {"content": {"$regex": re.escape(q), "$options": "i"}}]} if q else {}
     return await db.documents.find(query, {"_id": 0}).sort("created_at", -1).to_list(200)
 
 

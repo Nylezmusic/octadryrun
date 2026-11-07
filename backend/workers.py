@@ -18,8 +18,8 @@ from core import db, now_iso, new_id, vault_encrypt  # noqa: F401
 from llm import complete, extract_json
 
 NATIVE_DIR = Path(__file__).parent.parent / "native"
-BLOCKED = r"(os|sys|subprocess|socket|shutil|ctypes|multiprocessing|threading|requests|urllib|http|pathlib|signal|asyncio|importlib|pickle|builtins)"
-SAFE_BLOCK = re.compile(rf"(\bimport\s+{BLOCKED}\b|\bfrom\s+{BLOCKED}\b|__import__|\beval\s*\(|\bexec\s*\(|\bopen\s*\(|\bcompile\s*\(|globals\s*\(|__builtins__)")
+BLOCKED = r"(os|sys|subprocess|socket|shutil|ctypes|multiprocessing|threading|requests|urllib|http|pathlib|signal|asyncio|importlib|pickle|builtins|io|tempfile|glob|marshal|inspect|gc|code|codeop|runpy|zipimport|resource|pty|fcntl)"
+SAFE_BLOCK = re.compile(rf"(\bimport\s+{BLOCKED}\b|\bfrom\s+{BLOCKED}\b|__import__|\beval\s*\(|\bexec\s*\(|\bopen\s*\(|\bcompile\s*\(|globals\s*\(|__builtins__|\bgetattr\s*\(|\bsetattr\s*\(|__class__|__subclasses__|__globals__|__dict__|\bvars\s*\()")
 
 
 def slug(v):

@@ -57,6 +57,8 @@ export function useApi(path, types = []) {
     }
   }, [path]);
   useEffect(() => { reload(); }, [reload]);
-  useLive(types, () => { clearTimeout(timer.current); timer.current = setTimeout(reload, 250); });
+  const failed = useRef(false);
+  failed.current = !!error;
+  useLive(types, () => { if (failed.current) return; clearTimeout(timer.current); timer.current = setTimeout(reload, 250); });
   return { data, error, reload, loading: data === null && !error };
 }

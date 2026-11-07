@@ -1,0 +1,46 @@
+{
+  "summary": "Iteration 1. Full backend and frontend testing of OCTA HYBRID OS. Backend pytest: 22 of 23 passed (only failure: DOC1 search with an invalid regex returns 500). Backend restart was tested with a 15s task running: it was re-queued and completed, retries became 1, and the task count was unchanged. Frontend checks passed: login with error message; desktop icons; window drag, resize, minimize and restore from the taskbar, maximize and close; start menu search and launch; MARIN real-LLM mathx flow (reply, then QUEUED system message, then a TASK REPORT saying COMPLETED with runtime tests PASSED, 6 passed); ORCHESTRA demo (B was pending_conflict and C waiting_dependency while A ran; all completed); Workspace delete followed by Security Center approve; VAULT store, wrong-password toast, reveal; DOC1 logs, kind filter, handoff and txt/json/zip downloads; Settings self-check (6/6 passed) and source zip download; MEMORY add, search and delete; NYLEZ fetching example.com completed and 127.0.0.1 was denied; Devices trust toggle; PIGGYBANK; Registry with 23 components and filters; Bootcoder kit; creating an observer in the Users tab, logging in as the observer, and seeing denials in the audit log; mobile layout at 390px. One HIGH bug: the Vault UI, opened by a user without vault.manage, starts an infinite request/audit loop.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/doc1/logs?q=(", "issue": "500 Internal Server Error. User input is passed unescaped into a Mongo $regex, so an invalid pattern breaks the query, and crafted patterns are a ReDoS risk. The same problem exists in GET /api/doc1/documents?q=. Fix: re.escape(q)."},
+      {"endpoint": "orchestra.summarize / validate", "issue": "'Syntax checks: 2/3 passed' counts files with status not_checked (e.g. README.md) as not passed, which reads like a failure. Count only checked files, or show 'not checked' separately."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Vault.js (useApi('/vault', ['audit']))", "issue": "Infinite loop for observer and operator roles. GET /vault returns 403, require() writes an audit row and broadcasts an 'audit' WS event to all sockets, Vault reloads after 250ms, and it gets 403 again. With the window open this repeats at about 4 req/s with no end, flooding db.audit (13 identical denied rows in about 5s were seen). It also makes every ORCHA Security audit/trust view refetch, and the 'denied actions' factor in the OCTAVY trust score climbs. Fix: don't subscribe or reload when the user lacks vault.manage (check can(user,'vault.manage')) and/or stop reloading on error. On the backend, consider not broadcasting audit events for permission denials, or rate-limiting duplicate audit rows.", "selector": "[data-testid='window-vault']", "priority": "HIGH"},
+      {"component": "Marin.js greeting", "issue": "The greeting 'Hello ORCHA.' is hardcoded and also shows for observer/operator users. Use user.name or the role.", "selector": "[data-testid='window-marin']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Desktop (1920px)", "issues": ["New windows open at x=140 (MARIN opens automatically at login) and cover the second column of desktop icons (MEMORY, NYLEZ, CREATE5, PIGGYBANK, Bootcoder, Devices, Settings are cut off). Start windows to the right of the icon grid (~x>=200).", "The window glass background is too transparent: text from an underlying window (e.g. MARIN suggestions) shows through a focused window on top (e.g. VAULT), which hurts readability. Increase the opacity of the focused/top window."]},
+      {"screen": "MARIN mobile 390px", "issues": ["The conversation/session sidebar is hidden on mobile with no toggle, so past sessions can't be reached on a phone."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_octa_api.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "HIGH: Fix the Vault refetch/audit infinite loop for users without vault.manage (frontend gating plus optional backend dedupe or no broadcast on denials).",
+    "Escape the regex in /api/doc1/logs and /api/doc1/documents search (re.escape) so it no longer returns 500.",
+    "Don't count not_checked files as failures in the 'Syntax checks x/y passed' summary.",
+    "Move the default window spawn position so it no longer overlaps desktop icon column 2; make the focused window background more opaque.",
+    "Personalise the MARIN greeting for non-ORCHA users; add a session-list toggle on mobile."
+  ],
+  "critical_code_review_comments": [
+    "workers.validate runs LLM-generated pytest code in-process on the host under only a regex blocklist (SAFE_BLOCK) plus rlimits. This is easy to bypass (e.g. getattr tricks or modules not in the list such as io, tempfile, glob). Add a real sandbox (separate user, no network namespace, or a container) or document it clearly as experimental.",
+    "check_url resolves DNS at gatekeeper time and again at fetch time (DNS-rebinding TOCTOU). follow_redirects=False helps, but pin the resolved IP for the request.",
+    "Approving a sensitive task re-queues it without re-running the gatekeeper. A permission change between creation and approval is not re-checked.",
+    "hub.broadcast sends full task documents (params/results) to every connected socket regardless of role or owner. Acceptable for a single-owner build, but scope events per user/permission.",
+    "CORS_ORIGINS='*' with allow_credentials=False. Fine for Bearer-token auth (no cookies, by design), but use explicit origins in production. The JWT lives in localStorage (XSS exposure) and httpOnly cookies are not used; this is the agreed design.",
+    "delete_user allows deleting other 'orcha' role users and does not invalidate their outstanding JWTs. Requests fail only because the user lookup fails, which is OK.",
+    "Lockout is per email only (5 failures in 15 min). It works, but an attacker can lock out ORCHA on purpose (DoS). Consider per-IP plus email limits."
+  ],
+  "updated_files": ["/app/backend/tests/test_octa_api.py"],
+  "success_rate": {"backend": "96% (22/23)", "frontend": "95% (all requested flows pass; 1 HIGH loop bug for non-owner roles)"},
+  "test_credentials": "ORCHA orcha@octa.os / PrismOrcha2026 (from /app/memory/test_credentials.md). Temporary TEST_ observer/operator users were created and deleted.",
+  "seed_data_creation": "None seeded. Records created by tests: TEST_ tasks (diagnostic_sleep, web_fetch, boot_script, denied, file_delete), a MARIN conversation for mathx (project mathx was then deleted through the approval flow), and TEST_ vault secrets (deleted through approval). Playwright runs registered about 10 extra 'Desktop · Chrome' device rows for orcha (one per browser context); they were not deleted because they can't be told apart from real devices. Two TEST_diagnostic_sleep tasks are left in 'blocked' status and appear as open items in the handoff.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: cd /app/backend && REACT_APP_BACKEND_URL=<frontend/.env> pytest tests/test_octa_api.py. pytest.ini uses xdist -n 2 loadscope. It makes 1 LLM call (purple cat). The mathx LLM flow was tested in the UI (about 30s). Restart recovery was verified by hand with a 15s diagnostic_sleep plus 'sudo supervisorctl restart backend'. To retest the Vault loop, create an observer, log in, open VAULT, and watch the GET /api/security/audit?result=denied count grow.",
+  "rca of the issue": "Vault loop: Vault.js calls useApi('/vault', ['audit']), which reloads on every 'audit' WS event. For a role without vault.manage, core.require() calls audit(), which inserts a row and calls hub.broadcast({'type':'audit'}). The broadcast triggers the Vault reload, which returns 403 and writes another audit row, and so on. Reproduce: log in as an observer and open VAULT. Mitigation: gate the component and subscription on the permission, and/or skip the broadcast for 'permission:*' denials."
+}

@@ -49,7 +49,7 @@ export default function Desktop() {
     const [w, h] = APP_BY_KEY[key].size;
     const off = (ws.length % 6) * 28;
     const id = `${key}-${Date.now()}`;
-    const win = { id, app: key, x: Math.max(16, Math.min(140 + off, window.innerWidth - w - 16)), y: Math.max(12, 36 + off), w: Math.min(w, window.innerWidth - 32), h: Math.min(h, window.innerHeight - 110), z: ++zRef.current, min: false, max: false };
+    const win = { id, app: key, x: Math.max(16, Math.min(210 + off, window.innerWidth - w - 16)), y: Math.max(12, 36 + off), w: Math.min(w, window.innerWidth - 32), h: Math.min(h, window.innerHeight - 110), z: ++zRef.current, min: false, max: false };
     winsRef.current = [...ws, win];
     setWins((cur) => (cur.some((x) => x.app === key) ? cur : [...cur, win]));
     setFocus(id);

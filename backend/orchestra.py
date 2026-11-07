@@ -23,9 +23,9 @@ def summarize(t, result):
     s = result.get("summary", "")
     v = result.get("validation")
     if v:
-        syn = v["syntax"]
+        syn = [c for c in v["syntax"] if c["status"] != "not_checked"]
         ok = sum(1 for c in syn if c["status"] == "passed")
-        s += f"\nSyntax checks: {ok}/{len(syn)} passed. Runtime tests: {v['execution']['status'].upper()} — {v['execution']['detail'][:200]}"
+        s += f"\nSyntax checks: {ok}/{len(syn)} checked files passed. Runtime tests: {v['execution']['status'].upper()} — {v['execution']['detail'][:200]}"
     if result.get("output"):
         s += f"\n\n{result['output'][:1500]}"
     if result.get("memories"):
@@ -189,6 +189,10 @@ class Orchestra:
             return None, "Task not found"
         who = user["email"]
         if action == "approve" and t["status"] == "awaiting_approval":
+            ok, checks = await self.gatekeeper(user, t["type"], t["params"])
+            if not ok:
+                await self._set(t, "denied", checks[-1], {"finished_at": now_iso()})
+                return await db.tasks.find_one({"id": task_id}, {"_id": 0}), None
             await self._set(t, "queued", step("ORCHA", "approved", f"Approved by {who}"))
         elif action == "reject" and t["status"] == "awaiting_approval":
             await self._set(t, "rejected", step("ORCHA", "rejected", f"Rejected by {who}"), {"finished_at": now_iso()})

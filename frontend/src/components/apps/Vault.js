@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { api, errMsg, timeAgo } from "../../lib/api";
 import { useApi } from "../../lib/live";
 import { Pane, Empty } from "../os/ui";
+import { useAuth, can } from "../../context/Auth";
 
 const Secret = ({ s }) => {
   const [ask, setAsk] = useState(false);
@@ -31,9 +32,12 @@ const Secret = ({ s }) => {
 };
 
 export default function Vault() {
-  const { data, error, reload } = useApi("/vault", ["audit"]);
+  const { user } = useAuth();
+  const allowed = can(user, "vault.manage");
+  const { data, error, reload } = useApi(allowed ? "/vault" : null, ["audit"]);
   const [f, setF] = useState({ name: "", value: "", note: "" });
   const add = async () => { try { await api.post("/vault", f); toast.success("Encrypted & stored"); setF({ name: "", value: "", note: "" }); reload(); } catch (e) { toast.error(errMsg(e)); } };
+  if (!allowed) return <Empty>AUTHORITY: your role ({user.role}) lacks permission 'vault.manage'.</Empty>;
   if (error) return <Empty>{error}</Empty>;
   return (
     <Pane>
